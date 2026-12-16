@@ -355,11 +355,11 @@ function drawHandSkeleton(screenPoints, isPinching, pinchRatio, cursorX, cursorY
 function launchGame(gamePath) {
     hubMenu.classList.remove('active');
     gameContainer.classList.add('active');
-    gameFrame.src = gamePath;
+    gameFrame.src = gamePath + 'index.html' + (isCameraActive ? '?camera' : '');
 }
 
 function returnToHub() {
-    gameFrame.src = '';
+    gameFrame.src = 'about:blank';
     gameContainer.classList.remove('active');
     hubMenu.classList.add('active');
 }
@@ -482,7 +482,7 @@ function onResults(results) {
         cursor.classList.toggle('pinching', isPinching);
 
         // Hub screen interaction
-        if (hubMenu.classList.contains('active')) {
+        if (!document.querySelector('dialog[open]')) {
             checkHubInteraction(screenX, screenY, isPinching);
         }
 
@@ -540,7 +540,9 @@ window.addEventListener('message', event => {
 });
 
 // Configure MediaPipe Hands
-const hands = typeof Hands === 'function' ? new Hands({
+let hands;
+function setupHands() {
+hands = typeof Hands === 'function' ? new Hands({
     locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
 }) : null;
 
@@ -552,6 +554,7 @@ hands?.setOptions({
 });
 
 hands?.onResults(onResults);
+}
 
 // Frame Processing Loop
 async function processVideoFrame() {
@@ -574,6 +577,7 @@ btnStart.addEventListener('click', async () => {
     loadingText.style.display = 'block';
 
     try {
+        if (!hands) setupHands();
         if (!hands) throw new Error('Hand tracking library unavailable');
 
         let stream;
@@ -601,12 +605,14 @@ btnStart.addEventListener('click', async () => {
         });
         await videoElement.play();
 
+        if (!startScreen.classList.contains('active')) { stream.getTracks().forEach(track => track.stop()); return; }
         isCameraActive = true;
         startScreen.classList.remove('active');
         hubMenu.classList.add('active');
         updateStatusHUD(false);
         processVideoFrame();
     } catch (err) {
+        videoElement.srcObject?.getTracks().forEach(track => track.stop());
         alert('ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบสิทธิ์กล้องหรือเปิดผ่าน HTTPS / localhost');
         btnStart.disabled = false;
         loadingText.style.display = 'none';

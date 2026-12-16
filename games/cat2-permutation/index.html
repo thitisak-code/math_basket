@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ด่านที่ 2: การเรียงสลับที่</title>
-    <link rel="stylesheet" href="../shared/game-style.css?v=2.4">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../shared/game-style.css?v=3">
 </head>
 <body>
     <div class="top-bar">
@@ -26,8 +25,10 @@
             <div class="q-category" id="q-cat-label"></div>
             <div class="q-text" id="q-text-label"></div>
         </div>
-        <div class="ar-spacer"><div id="feedback-toast" role="status"></div></div>
-        <p class="answer-hint">เลือก 1 คำตอบ · ชี้แล้วจีบนิ้ว หรือคลิกคำตอบ</p><div class="choices-grid" id="choices-container"></div>
+        <div class="choices-grid" id="choices-container"></div>
+        <div id="feedback-toast" role="status"></div>
+        <button id="basket" aria-label="วางคำตอบลงตะกร้า" tabindex="-1"></button>
+        <p class="answer-hint" role="status"></p>
     </div>
 
     <div id="result-view" class="view">
@@ -83,7 +84,7 @@
             { q: "20. สร้างเลข 2 หลักจากเลข 1 และ 2 โดยไม่ใช้เลขซ้ำ ได้กี่จำนวน", choices: ["2 จำนวน (12, 21)", "1 จำนวน"], ans: "2 จำนวน (12, 21)" }
         ];
     </script>
-    <script src="../shared/interactions.js"></script>
-    <script src="../shared/game-engine.js"></script>
+    <script src="../shared/interactions.js?v=3"></script>
+    <script src="../shared/game-engine.js?v=3"></script>
 </body>
 </html>

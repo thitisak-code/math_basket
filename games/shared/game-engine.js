@@ -278,7 +278,7 @@ function renderQuestion() {
     if (qCatLabel) qCatLabel.textContent = STAGE_TITLE;
 
     const qTextLabel = document.getElementById('q-text-label');
-    if (qTextLabel) qTextLabel.textContent = item.q;
+    if (qTextLabel) qTextLabel.textContent = item.q.replace(/^\d+\.\s*/, '');
 
     const container = document.getElementById('choices-container');
     if (container) {
@@ -300,13 +300,13 @@ function renderQuestion() {
             btn.append(key, label);
             btn.dataset.choice = choiceText;
 
-            btn.addEventListener('click', () => activateChoice(btn));
+            btn.dataset.key = key.textContent;
             bindPointerChoice(btn);
             container.appendChild(btn);
         });
     }
 
-    configureRound(currentIndex);
+
 }
 
 // Process Player Choice (+10 / -10)
@@ -350,13 +350,14 @@ function handleAnswer(btnElement, selectedText) {
         if (currentIndex < GAME_QUESTIONS.length && timeRemaining > 0) {
             renderQuestion();
         } else {
-            endGame(false);
+            endGame(timeRemaining <= 0 && currentIndex < GAME_QUESTIONS.length);
         }
     }, 1100);
 }
 
 // Time Ran Out Handler
 function timeOutGame() {
+    resetInteraction();
     if (isLocked) return;
     isLocked = true;
     document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
@@ -446,7 +447,7 @@ function endGame(isTimedOut) {
 window.addEventListener('message', event => {
     if (event.source !== window.parent || event.origin !== location.origin) return;
     if (event.data?.type === 'HAND_LOST') {
-        resetInteraction();
+        if (!grab || grab.source === 'hand') resetInteraction();
         wasPinching = true;
         return;
     }

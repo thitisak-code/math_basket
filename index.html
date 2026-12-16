@@ -1,118 +1,30 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ส่องทะลุจอ พิชิตโลกความน่าจะเป็นด้วยเกม AR</title>
-    <link rel="stylesheet" href="style.css?v=2.4">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
-</head>
+<!doctype html>
+<html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Basket • ตะกร้าคณิตคิดไว</title>
+<link rel="stylesheet" href="style.css">
+<script async src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 <body>
-    <video id="webcam" autoplay playsinline muted></video>
-    <canvas id="ar-canvas"></canvas>
-
-    <div id="hand-cursor"></div>
-    <div id="tracking-hud" class="tracking-hud" role="status" aria-live="polite">
-        <span class="hud-dot"></span>
-        <span class="hud-text">กำลังค้นหามือ…</span>
-    </div>
-
-    <!-- หน้าจอเริ่มต้น (สำหรับขอสิทธิ์กล้องและเสียงบนมือถือ) -->
-    <div id="start-screen" class="screen active">
-        <div class="start-box">
-            <div class="intro-copy">
-                <div class="brand"><i class="fa-solid fa-shapes"></i> น้องดีจิ <small>Math playground</small></div>
-                <p class="eyebrow">ห้องทดลองความน่าจะเป็น • ท้าทายความเร็ว 2 นาที</p>
-                <h1>ยกมือขึ้น<br>แล้วมาเล่นกับ<br>ความเป็นไปได้</h1>
-                <p>เปลี่ยนคณิตศาสตร์ให้เป็นเกม AR สุดล้ำตรงหน้า ตัดสินใจให้ไว ตอบถูกรับ <b>+10</b> ตอบผิด <b>-10</b> พิชิตให้ได้คะแนนสูงสุดใน 2 นาที!</p>
-                
-                <div class="rule-pill-bar">
-                    <span class="rule-pill"><i class="fa-solid fa-stopwatch"></i> จับเวลา 2 นาที</span>
-                    <span class="rule-pill"><i class="fa-solid fa-gem"></i> ตอบถูก +10 / ผิด -10</span>
-                    <span class="rule-pill"><i class="fa-solid fa-hand-pointer"></i> ชี้แล้วจีบนิ้วเพื่อเลือก</span>
-                </div>
-
-                <button id="btn-start-camera" type="button"><i class="fa-solid fa-camera"></i> เปิดกล้อง เริ่มเล่นด้วยมือ <i class="fa-solid fa-arrow-up-right-from-square"></i></button>
-                <button id="btn-start-mouse" type="button"><i class="fa-solid fa-arrow-pointer"></i> เล่นด้วยเมาส์หรือสัมผัส</button>
-                <p id="loading-text" role="status" style="display:none">กำลังเตรียมกล้องและระบบตรวจจับมือ…</p>
-                <small class="privacy-note">เปิดกล้องเมื่อคุณพร้อม · ไม่มีการบันทึกภาพจากกล้อง</small>
-            </div>
-            <div class="intro-art" aria-hidden="true">
-                <span class="art-label">ทุกคำตอบ เริ่มจากการลอง</span>
-                <span class="math-float">½</span>
-                <div class="dice"><i class="fa-solid fa-dice-five"></i></div>
-                <span class="math-float second">n!</span>
-                <div class="art-bottom">
-                    <b>4 ด่านความท้าทาย</b>
-                    <p>ด่านละ 2 นาที · ข้อละ 10 คะแนน</p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- หน้าเมนูหลัก (Hub แสดงแต่ละโฟลเดอร์เกม) -->
-    <div id="hub-menu" class="screen">
-        <header>
-            <div class="brand"><i class="fa-solid fa-shapes"></i> น้องดีจิ</div>
-            <p class="eyebrow">เลือกเส้นทางการเรียนรู้</p>
-            <h1>วันนี้ จะพิชิตด่านไหน?</h1>
-            <p>ชี้แล้วจีบนิ้ว หรือคลิกเพื่อเลือกด่าน · จับเวลาด่านละ 2 นาที · ตอบถูก +10 / ผิด -10</p>
-        </header>
-
-        <div class="game-grid">
-            <button class="game-card interactable" type="button" data-game="games/cat1-counting/index.html">
-                <div class="card-pills">
-                    <span class="card-pill timer"><i class="fa-solid fa-stopwatch"></i> 2 นาที</span>
-                    <span class="card-pill score"><i class="fa-solid fa-gem"></i> ±10 pt</span>
-                </div>
-                <div class="icon" style="color: #38bdf8;"><i class="fa-solid fa-shirt"></i></div>
-                <h3>ด่านที่ 1: การนับเบื้องต้น</h3>
-                <p>จับคู่สิ่งของและเส้นทาง (10 ข้อ)</p>
-                <span class="card-action">เริ่มสำรวจ <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-            </button>
-
-            <button class="game-card interactable" type="button" data-game="games/cat2-permutation/index.html">
-                <div class="card-pills">
-                    <span class="card-pill timer"><i class="fa-solid fa-stopwatch"></i> 2 นาที</span>
-                    <span class="card-pill score"><i class="fa-solid fa-gem"></i> ±10 pt</span>
-                </div>
-                <div class="icon" style="color: #a78bfa;"><i class="fa-solid fa-arrow-down-1-9"></i></div>
-                <h3>ด่านที่ 2: การเรียงสลับที่</h3>
-                <p>การจัดลำดับแบบเข้าใจง่าย (10 ข้อ)</p>
-                <span class="card-action">เริ่มสำรวจ <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-            </button>
-
-            <button class="game-card interactable" type="button" data-game="games/cat3-samplespace/index.html">
-                <div class="card-pills">
-                    <span class="card-pill timer"><i class="fa-solid fa-stopwatch"></i> 2 นาที</span>
-                    <span class="card-pill score"><i class="fa-solid fa-gem"></i> ±10 pt</span>
-                </div>
-                <div class="icon" style="color: #facc15;"><i class="fa-solid fa-coins"></i></div>
-                <h3>ด่านที่ 3: Sample Space</h3>
-                <p>การหาผลลัพธ์ทั้งหมดที่เป็นไปได้ (10 ข้อ)</p>
-                <span class="card-action">เริ่มสำรวจ <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-            </button>
-
-            <button class="game-card interactable" type="button" data-game="games/cat4-probability/index.html">
-                <div class="card-pills">
-                    <span class="card-pill timer"><i class="fa-solid fa-stopwatch"></i> 2 นาที</span>
-                    <span class="card-pill score"><i class="fa-solid fa-gem"></i> ±10 pt</span>
-                </div>
-                <div class="icon" style="color: #f43f5e;"><i class="fa-solid fa-bullseye"></i></div>
-                <h3>ด่านที่ 4: ความน่าจะเป็น</h3>
-                <p>โอกาสเกิดเหตุการณ์สุดท้าทาย (20 ข้อ)</p>
-                <span class="card-action">เริ่มสำรวจ <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-            </button>
-        </div>
-    </div>
-
-    <!-- พื้นที่รันโฟลเดอร์เกมย่อย -->
-    <div id="game-container" class="screen">
-        <button id="btn-back" class="interactable" type="button"><i class="fa-solid fa-house"></i> กลับหน้าหลัก</button>
-        <iframe id="game-frame" title="เกมคณิตศาสตร์"></iframe>
-    </div>
-
-    <script src="hub.js"></script>
-</body>
-</html>
+<video id="webcam" autoplay playsinline muted></video><canvas id="ar-canvas"></canvas><div id="hand-cursor"></div>
+<header><button class="brand" onclick="location.reload()"><img src="basket.svg" alt="">Math Basket</button>
+<div id="tracking-hud" role="status"><span class="hud-text"></span></div>
+<button class="help" onclick="document.querySelector('dialog').showModal()">วิธีเล่น <b>?</b></button></header>
+<main class="screen active" id="start-screen">
+<section><h1>ตะกร้าคณิต<br>คิดไว!</h1>
+<p>หยิบคำตอบที่ถูกต้องลงตะกร้าให้ทันใน 2 นาที</p>
+<button id="btn-start-mouse" class="primary"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>เล่นด้วยเมาส์หรือสัมผัส</button>
+<button id="btn-start-camera"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 6H6L8 3H16L18 6H23V21H1Z M7 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/></svg>เล่นด้วยกล้อง AR</button>
+<small id="loading-text" role="status">กำลังเปิดกล้อง…</small></section>
+<div class="art" aria-hidden="true"><img src="basket.svg" alt=""><i>+</i><i>7</i><i>×</i><i>3</i><em>✦</em><em>✦</em><em>✦</em></div>
+</main>
+<div class="screen" id="hub-menu"><section><h2>เลือกหมวดโจทย์</h2>
+<button class="game-card interactable" data-game="games/cat1-counting/"><b>1</b>การนับเบื้องต้น<span>›</span></button>
+<button class="game-card interactable" data-game="games/cat2-permutation/"><b>2</b>การเรียงสับเปลี่ยน<span>›</span></button>
+<button class="game-card interactable" data-game="games/cat3-samplespace/"><b>3</b>ปริภูมิตัวอย่าง<span>›</span></button>
+<button class="game-card interactable" data-game="games/cat4-probability/"><b>4</b>ความน่าจะเป็น<span>›</span></button>
+<button class="interactable" onclick="location.reload()">กลับหน้าแรก</button></section></div>
+<div class="screen" id="game-container"><button id="btn-back" class="interactable">‹ เปลี่ยนหมวด</button><iframe id="game-frame" title="เกมตะกร้าคณิต"></iframe></div>
+<dialog><h2>วิธีเล่น</h2><p>เลือกหมวดแล้วอ่านโจทย์ด้านบน ลากคำตอบมาปล่อยที่ตะกร้าด้านล่าง ถ้าปล่อยนอกตะกร้าให้หยิบใหม่</p>
+<p><b>กล้อง AR</b> ชี้ที่คำตอบ จีบนิ้วชี้กับนิ้วโป้งค้างไว้ เลื่อนมาที่ตะกร้าแล้วคลายนิ้ว</p>
+<p><b>คีย์บอร์ด</b> ใช้ Tab เลือกคำตอบ กด Enter เพื่อหยิบ แล้วกด Enter อีกครั้งเพื่อวาง หรือ Esc เพื่อยกเลิก</p>
+<p>ตอบถูก +10 คะแนน ตอบผิด −10 คะแนน เวลารวม 2 นาทีต่อรอบ</p><form method="dialog"><button class="primary">เข้าใจแล้ว</button></form></dialog>
+<script src="hub.js"></script></body></html>
