@@ -1,30 +1,37 @@
 <!doctype html>
 <html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Math Basket • ตะกร้าคณิตคิดไว</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <script async src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
 <body>
 <video id="webcam" autoplay playsinline muted></video><canvas id="ar-canvas"></canvas><div id="hand-cursor"></div>
-<header><button class="brand" onclick="location.reload()"><img src="basket.svg" alt="">Math Basket</button>
+<header><button class="brand" onclick="location.reload()"><img src="basket.svg" alt="">Math Basket AR</button>
 <div id="tracking-hud" role="status"><span class="hud-text"></span></div>
 <button class="help" onclick="document.querySelector('dialog').showModal()">วิธีเล่น <b>?</b></button></header>
 <main class="screen active" id="start-screen">
 <section><h1>ตะกร้าคณิต<br>คิดไว!</h1>
-<p>หยิบคำตอบที่ถูกต้องลงตะกร้าให้ทันใน 2 นาที</p>
-<button id="btn-start-mouse" class="primary"><svg viewBox="0 0 24 24"><path d="M5 4Q5 1 8 3L21 11Q23 12 21 14L8 22Q5 23 5 20Z"/></svg>เล่นด้วยเมาส์หรือสัมผัส</button>
-<button id="btn-start-camera"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 6H6L8 3H16L18 6H23V21H1Z M7 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/></svg>เล่นด้วยกล้อง AR</button>
+<p>จีบนิ้วหน้ากล้อง หยิบคำตอบลงตะกร้า<br>ทำคะแนนให้มากที่สุดใน 2 นาที</p>
+<button id="btn-start-camera" class="primary"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 6H6L8 3H16L18 6H23V21H1Z M7 13a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"/></svg>เปิดกล้องเล่น AR</button>
+<button id="btn-start-mouse">ใช้เมาส์หรือจอสัมผัสแทน</button>
 <small id="loading-text" role="status">กำลังเปิดกล้อง…</small></section>
 <div class="art" aria-hidden="true"><img src="basket.svg" alt=""><i>+</i><i>7</i><i>×</i><i>3</i><em>✦</em><em>✦</em><em>✦</em></div>
 </main>
-<div class="screen" id="hub-menu"><section><h2>เลือกหมวดโจทย์</h2>
+<div class="screen" id="practice">
+<section><h2 id="gesture" role="status">ยกมือให้กล้องเห็น</h2>
+<p>ลองหยิบและปล่อยก่อนเริ่มจับเวลา</p></section>
+<button id="skip">ข้ามการฝึก</button>
+<button id="leave">ปิดกล้อง</button>
+</div>
+<div class="screen" id="hub-menu"><section><h2>เลือกหมวดโจทย์</h2><small class="camera-tip">ชี้ที่หมวดแล้วจีบนิ้วเพื่อเริ่มเล่น</small>
 <button class="game-card interactable" data-game="games/cat1-counting/"><b>1</b>การนับเบื้องต้น<span>›</span></button>
 <button class="game-card interactable" data-game="games/cat2-permutation/"><b>2</b>การเรียงสับเปลี่ยน<span>›</span></button>
 <button class="game-card interactable" data-game="games/cat3-samplespace/"><b>3</b>ปริภูมิตัวอย่าง<span>›</span></button>
 <button class="game-card interactable" data-game="games/cat4-probability/"><b>4</b>ความน่าจะเป็น<span>›</span></button>
 <button class="interactable" onclick="location.reload()">กลับหน้าแรก</button></section></div>
 <div class="screen" id="game-container"><button id="btn-back" class="interactable">‹ เปลี่ยนหมวด</button><iframe id="game-frame" title="เกมตะกร้าคณิต"></iframe></div>
-<dialog><h2>วิธีเล่น</h2><p>เลือกหมวดแล้วอ่านโจทย์ด้านบน ลากคำตอบมาปล่อยที่ตะกร้าด้านล่าง ถ้าปล่อยนอกตะกร้าให้หยิบใหม่</p>
+<dialog><h2>วิธีเล่น</h2><p>เปิดกล้องและลองจีบนิ้ว จากนั้นชี้ที่หมวดโจทย์แล้วจีบนิ้วเพื่อเริ่มจับเวลา</p>
 <p><b>กล้อง AR</b> ชี้ที่คำตอบ จีบนิ้วชี้กับนิ้วโป้งค้างไว้ เลื่อนมาที่ตะกร้าแล้วคลายนิ้ว</p>
+<p><b>เมาส์หรือจอสัมผัส</b> ลากคำตอบมาปล่อยลงตะกร้า</p>
 <p><b>คีย์บอร์ด</b> ใช้ Tab เลือกคำตอบ กด Enter เพื่อหยิบ แล้วกด Enter อีกครั้งเพื่อวาง หรือ Esc เพื่อยกเลิก</p>
 <p>ตอบถูก +10 คะแนน ตอบผิด −10 คะแนน เวลารวม 2 นาทีต่อรอบ</p><form method="dialog"><button class="primary">เข้าใจแล้ว</button></form></dialog>
-<script src="hub.js"></script></body></html>
+<script src="hub.js?v=4"></script></body></html>

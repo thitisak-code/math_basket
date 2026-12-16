@@ -351,6 +351,31 @@ function drawHandSkeleton(screenPoints, isPinching, pinchRatio, cursorX, cursorY
     canvasCtx.restore();
 }
 
+const practice = document.getElementById('practice');
+const gesture = document.getElementById('gesture');
+let gestureStep = 0;
+
+function finishPractice() {
+    practice.classList.remove('active');
+    hubMenu.classList.add('active');
+}
+
+function practiceGesture(pinch) {
+    if (gestureStep === 0 && !pinch) {
+        gestureStep = 1;
+        gesture.textContent = 'จีบนิ้วชี้กับนิ้วโป้งเพื่อหยิบ';
+    } else if (gestureStep === 1 && pinch) {
+        gestureStep = 2;
+        gesture.textContent = 'คลายนิ้วเพื่อปล่อย';
+    } else if (gestureStep === 2 && !pinch) {
+        finishPractice();
+    }
+}
+
+document.getElementById('skip').onclick = finishPractice;
+document.getElementById('leave').onclick = () => location.reload();
+window.addEventListener('pagehide', () => videoElement.srcObject?.getTracks().forEach(track => track.stop()));
+
 // Navigation
 function launchGame(gamePath) {
     hubMenu.classList.remove('active');
@@ -482,7 +507,9 @@ function onResults(results) {
         cursor.classList.toggle('pinching', isPinching);
 
         // Hub screen interaction
-        if (!document.querySelector('dialog[open]')) {
+        if (practice.classList.contains('active')) {
+            practiceGesture(isPinching);
+        } else if (!document.querySelector('dialog[open]')) {
             checkHubInteraction(screenX, screenY, isPinching);
         }
 
@@ -510,6 +537,8 @@ function onResults(results) {
 
         if (isHandPresent) {
             isHandPresent = false;
+            gestureStep = 0;
+            gesture.textContent = 'ยกมือให้กล้องเห็น';
             updateStatusHUD(false);
             if (lastHoveredEl) {
                 lastHoveredEl.classList.remove('hovered');
@@ -541,6 +570,7 @@ window.addEventListener('message', event => {
 
 // Configure MediaPipe Hands
 let hands;
+let failedFrames = 0;
 function setupHands() {
 hands = typeof Hands === 'function' ? new Hands({
     locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
@@ -562,8 +592,28 @@ async function processVideoFrame() {
         isProcessing = true;
         try {
             await hands.send({ image: videoElement });
+            failedFrames = 0;
         } catch (error) {
-            // Soft ignore: do not trigger HAND_LOST on momentary frame drop
+            if (++failedFrames >= 3) {
+                videoElement.srcObject?.getTracks().forEach(track => track.stop());
+                videoElement.srcObject = null;
+                isCameraActive = false;
+                document.body.classList.remove('camera');
+                trackingHud.classList.remove('active');
+                cursor.style.display = 'none';
+                canvasCtx.clearRect(0,0,innerWidth,innerHeight);
+                if (gameContainer.classList.contains('active')) {
+                    const frame = gameFrame.contentWindow;
+                    frame.postMessage({type:'HAND_LOST'}, location.origin);
+                    frame.document.querySelector('.answer-hint').textContent = 'กล้องขัดข้อง ใช้เมาส์หรือจอสัมผัสเล่นต่อได้';
+                    return;
+                }
+                for (const screen of [practice, hubMenu, gameContainer]) screen.classList.remove('active');
+                startScreen.classList.add('active');
+                loadingText.textContent = 'ระบบจับมือขัดข้อง ลองรีเฟรชหน้าเว็บหรือใช้เมาส์แทน';
+                btnStart.disabled = false;
+                return;
+            }
         } finally {
             isProcessing = false;
         }
@@ -577,6 +627,11 @@ btnStart.addEventListener('click', async () => {
     loadingText.style.display = 'block';
 
     try {
+        loadingText.textContent = 'กำลังเตรียมกล้อง…';
+        if (typeof Hands !== 'function' && document.readyState !== 'complete') {
+            await new Promise(resolve => window.addEventListener('load', resolve, {once:true}));
+        }
+        if (!startScreen.classList.contains('active')) return;
         if (!hands) setupHands();
         if (!hands) throw new Error('Hand tracking library unavailable');
 
@@ -592,12 +647,17 @@ btnStart.addEventListener('click', async () => {
                 audio: false
             });
         } catch (e) {
+            if (e.name !== 'OverconstrainedError') throw e;
             stream = await navigator.mediaDevices.getUserMedia({
                 video: { facingMode: 'user' },
                 audio: false
             });
         }
 
+        if (!startScreen.classList.contains('active')) {
+            stream.getTracks().forEach(track => track.stop());
+            return;
+        }
         videoElement.srcObject = stream;
         await new Promise(resolve => {
             if (videoElement.readyState >= 2) resolve();
@@ -608,14 +668,16 @@ btnStart.addEventListener('click', async () => {
         if (!startScreen.classList.contains('active')) { stream.getTracks().forEach(track => track.stop()); return; }
         isCameraActive = true;
         startScreen.classList.remove('active');
-        hubMenu.classList.add('active');
+        document.body.classList.add('camera');
+        practice.classList.add('active');
         updateStatusHUD(false);
         processVideoFrame();
     } catch (err) {
         videoElement.srcObject?.getTracks().forEach(track => track.stop());
-        alert('ไม่สามารถเปิดกล้องได้ กรุณาตรวจสอบสิทธิ์กล้องหรือเปิดผ่าน HTTPS / localhost');
+        loadingText.textContent = !hands ? 'โหลดระบบจับมือไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ'
+            : err.name === 'NotAllowedError' ? 'อนุญาตให้เว็บใช้กล้อง แล้วกดเปิดกล้องอีกครั้ง'
+            : 'เปิดกล้องไม่ได้ ตรวจสอบกล้องและเปิดเว็บผ่าน HTTPS หรือ localhost';
         btnStart.disabled = false;
-        loadingText.style.display = 'none';
     }
 });
 

@@ -55,3 +55,34 @@ p{margin:16px 0}section button{margin:14px auto;font-size:16px;min-height:50px}
 body{background-size:150% 100%}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+#btn-start-camera{font-size:clamp(19px,2vw,24px);min-height:66px}
+#btn-start-camera svg{width:30px}
+#btn-start-camera:disabled{opacity:.7;cursor:progress}
+#btn-start-mouse{background:transparent;box-shadow:none;font-size:16px;min-height:40px;padding:6px;margin-top:8px;text-decoration:underline;text-underline-offset:5px}
+#loading-text{max-width:345px;background:white;border-radius:16px;padding:9px}
+.camera-tip{display:none}
+.camera .camera-tip{display:block;margin-top:10px}
+.camera .brand{background:white;padding:6px 14px}
+.camera #hub-menu section{background:#f3fcffed}
+.camera .game-card.hovered{background:#5846da;color:white;outline:5px solid #ffd346}
+.camera .game-card.hovered b{color:#193965}
+#tracking-hud.active:before{content:'';display:inline-block;background:#ed9010;border-radius:50%;width:11px;height:11px;margin-right:7px}
+#tracking-hud.ready:before{background:#16a36a}
+#practice.active{flex-direction:column;justify-content:space-between;padding:4vh 12px}
+#practice section{text-align:center;background:#fffffff2;border-radius:24px;padding:18px 26px}
+#practice p{margin:6px 0 0;font-size:16px}
+#practice h2{font-size:clamp(19px,3vw,30px)}
+#practice button{font-size:15px}
+#skip{margin-top:auto}
+#leave{position:absolute;right:4%;bottom:4vh}
+@media(min-width:1000px){
+.camera:has(#game-container.active) #tracking-hud.active{visibility:visible;position:fixed;top:16px;right:16px;font-size:13px}
+}
+@media(max-width:760px){
+#btn-start-camera{min-height:54px}
+.camera .brand{font-size:16px;padding:4px 8px}
+#practice.active{padding-top:54px}
+#practice button{padding:9px 13px}
+#skip{align-self:flex-start;margin-left:2%}
+.camera #hub-menu.active{padding-top:45px}
+}
